@@ -1,0 +1,13 @@
+"""Minimal explicit-approval tool dispatcher; no model provider required."""
+class Agent:
+    def __init__(self):
+        self.tools = {}
+    def register(self, name, function, requires_approval=True):
+        if name in self.tools:
+            raise ValueError("Duplicate tool")
+        self.tools[name] = (function, requires_approval)
+    def execute(self, name, arguments, approve=None):
+        function, required = self.tools[name]
+        if required and (approve is None or approve(name, dict(arguments)) is not True):
+            raise PermissionError("Tool execution not approved")
+        return function(**arguments)
