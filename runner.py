@@ -1,12 +1,12 @@
 """Bounded agent loop with an injected model adapter and explicit tool approval."""
-from agent import Agent
+from actions import validate_action
 
 def run(agent, model, prompt, approve=None, max_steps=5):
-    if not isinstance(max_steps, int) or not 1 <= max_steps <= 20:
+    if type(max_steps) is not int or not 1 <= max_steps <= 20:
         raise ValueError("max_steps must be between 1 and 20")
     messages = [{"role": "user", "content": prompt}]
     for _ in range(max_steps):
-        action = model(tuple(dict(m) for m in messages))
+        action = validate_action(model(tuple(dict(m) for m in messages)))
         if action.get("type") == "final":
             return action["content"]
         if action.get("type") != "tool":
